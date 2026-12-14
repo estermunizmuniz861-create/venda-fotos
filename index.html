@@ -208,7 +208,7 @@ input::placeholder{color:#7A7367}
   $('payForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var k = checks();
-    if (k.numOk && k.nameOk && k.expOk && k.cvvOk) { state.paid = true; state.tried = false; }
+    if (k.numOk && k.nameOk && k.expOk && k.cvvOk) { window.location.href = 'sucesso.html'; return; }
     else { state.tried = true; }
     render();
   });
