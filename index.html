@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Venda de fotos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F2EA;color:#1C1A17;font-family:'Inter',system-ui,sans-serif}
+input{font-family:inherit}
+input:focus-visible,button:focus-visible{outline:2px solid #9A5200;outline-offset:2px}
+input::placeholder{color:#7A7367}
+[hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div style="background:#F6F2EA;color:#1C1A17;font-family:'Inter',system-ui,sans-serif;min-height:1200px">
+
+<header style="max-width:1280px;margin:0 auto;box-sizing:border-box;padding:28px clamp(16px,4vw,48px);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+<span style="font-family:'Instrument Serif',Georgia,serif;font-size:48px">Carol</span>
+<span style="font-size:14px;color:#5F584C">Pagamento único · acesso à galeria completa</span>
+</header>
+
+<section style="max-width:1280px;margin:0 auto;box-sizing:border-box;padding:24px clamp(16px,4vw,48px) 8px;display:flex;flex-direction:column;gap:14px">
+<h1 style="margin:0;font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:clamp(40px,6vw,68px);line-height:1.02;letter-spacing:-0.01em;text-wrap:balance">Todas as minhas fotos por <span style="color:rgb(154,82,0)">R$ 29,90</span></h1>
+<p style="margin:0;font-size:18px;line-height:1.5;color:#5F584C;max-width:560px;text-wrap:pretty">Pague uma vez, aqui mesmo, e libere a galeria completa.</p>
+</section>
+
+<main style="max-width:1280px;margin:0 auto;box-sizing:border-box;padding:32px clamp(16px,4vw,48px) 64px;display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start">
+
+<!-- Galeria -->
+<section style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap">
+<h2 style="margin:0;font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:32px">A galeria</h2>
+<span id="galleryStatus" style="font-size:14px;color:#5F584C">Prévia bloqueada até o pagamento</span>
+</div>
+<div id="gallery" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:16px"></div>
+</section>
+
+<!-- Pagamento -->
+<section aria-labelledby="pay-title" style="flex:1 1 380px;max-width:440px;min-width:0;box-sizing:border-box;background:#FFFFFF;border:1px solid #DDD6C8;border-radius:18px;padding:28px;display:flex;flex-direction:column;gap:20px">
+
+<div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px">
+<h2 id="pay-title" style="margin:0;font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:30px">Liberar a galeria</h2>
+<span style="font-size:26px;font-weight:600;color:#9A5200;white-space:nowrap">R$ 29,90</span>
+</div>
+
+<!-- Pago -->
+<div id="paidBox" hidden style="flex-direction:column;gap:16px;align-items:flex-start;padding:8px 0 12px">
+<span style="width:48px;height:48px;border-radius:999px;background:#F0A83A;color:#1A1205;display:flex;align-items:center;justify-content:center">
+<svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l4 4 10-10"></path></svg>
+</span>
+<div style="font-size:20px;font-weight:600">Pagamento aprovado</div>
+<p style="margin:0;font-size:15px;line-height:1.5;color:#5F584C">A galeria está liberada. Simulação de interface: nenhuma cobrança foi feita.</p>
+<button id="resetBtn" type="button" style="min-height:48px;padding:0 20px;border-radius:10px;border:1px solid #8A8172;background:transparent;color:#1C1A17;font-size:15px;font-weight:500;cursor:pointer">Refazer o teste</button>
+</div>
+
+<!-- Formulário -->
+<form id="payForm" style="display:flex;flex-direction:column;gap:20px" novalidate>
+
+<div role="img" aria-label="Pré-visualização do cartão" style="box-sizing:border-box;width:100%;aspect-ratio:1.586 / 1;border-radius:16px;background:#2B2721;border:1px solid #4A443B;padding:20px 22px;display:flex;flex-direction:column;justify-content:space-between">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<span style="width:40px;height:30px;border-radius:6px;background:#F0A83A"></span>
+<span id="brand" style="font-size:14px;font-weight:600;color:#F3EFE7">Cartão</span>
+</div>
+<div id="previewNumber" style="font-size:clamp(17px,5.4vw,22px);font-weight:500;letter-spacing:0.08em;font-variant-numeric:tabular-nums;color:#F3EFE7;white-space:nowrap">•••• •••• •••• ••••</div>
+<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px">
+<div style="min-width:0;display:flex;flex-direction:column;gap:2px">
+<span style="font-size:11px;letter-spacing:0.08em;color:#A9A296">NOME</span>
+<span id="previewName" style="font-size:14px;font-weight:500;color:#F3EFE7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">NOME NO CARTÃO</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end">
+<span style="font-size:11px;letter-spacing:0.08em;color:#A9A296">VALIDADE</span>
+<span id="previewExp" style="font-size:14px;font-weight:500;color:#F3EFE7;font-variant-numeric:tabular-nums">MM/AA</span>
+</div>
+</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:6px">
+<label for="cc-number" style="font-size:14px;font-weight:500">Número do cartão</label>
+<input id="cc-number" type="text" inputmode="numeric" autocomplete="cc-number" placeholder="0000 0000 0000 0000" style="box-sizing:border-box;width:100%;height:48px;padding:0 14px;border-radius:10px;background:#FFFFFF;color:#1C1A17;font-size:16px;font-variant-numeric:tabular-nums;border:1px solid #8A8172">
+<span id="errNumber" hidden style="font-size:13px;color:#B3261E">Confira o número: são 16 dígitos.</span>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:6px">
+<label for="cc-name" style="font-size:14px;font-weight:500">Nome impresso no cartão</label>
+<input id="cc-name" type="text" autocomplete="cc-name" placeholder="Como está no cartão" style="box-sizing:border-box;width:100%;height:48px;padding:0 14px;border-radius:10px;background:#FFFFFF;color:#1C1A17;font-size:16px;border:1px solid #8A8172">
+<span id="errName" hidden style="font-size:13px;color:#B3261E">Informe o nome que está no cartão.</span>
+</div>
+
+<div style="display:flex;gap:16px">
+<div style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:6px">
+<label for="cc-exp" style="font-size:14px;font-weight:500">Validade</label>
+<input id="cc-exp" type="text" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/AA" style="box-sizing:border-box;width:100%;height:48px;padding:0 14px;border-radius:10px;background:#FFFFFF;color:#1C1A17;font-size:16px;font-variant-numeric:tabular-nums;border:1px solid #8A8172">
+<span id="errExp" hidden style="font-size:13px;color:#B3261E">Use o formato MM/AA.</span>
+</div>
+<div style="flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:6px">
+<label for="cc-cvv" style="font-size:14px;font-weight:500">CVV</label>
+<input id="cc-cvv" type="text" inputmode="numeric" maxlength="4" autocomplete="cc-csc" placeholder="123" style="box-sizing:border-box;width:100%;height:48px;padding:0 14px;border-radius:10px;background:#FFFFFF;color:#1C1A17;font-size:16px;border:1px solid #8A8172">
+<span id="errCvv" hidden style="font-size:13px;color:#B3261E">3 ou 4 dígitos.</span>
+</div>
+</div>
+
+<button type="submit" style="min-height:52px;border-radius:10px;border:0;background:#F0A83A;color:#1A1205;font-size:16px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V8a5 5 0 0 1 10 0v3M5 11h14v9H5z"></path></svg>
+<span>Pagar R$ 29,90</span>
+</button>
+
+<p style="margin:0;font-size:13px;line-height:1.5;color:#5F584C;text-wrap:pretty">Todos os seus dados preservados.</p>
+
+</form>
+</section>
+</main>
+</div>
+
+<script>
+(function () {
+  var LOCK = 'M7 11V8a5 5 0 0 1 10 0v3M5 11h14v9H5z';
+  var CHECK = 'M5 12l4 4 10-10';
+  var OK_B = '#8A8172', BAD_B = '#B3261E';
+
+  var state = { number: '', name: '', exp: '', cvv: '', tried: false, paid: false };
+
+  // ---- Galeria: fotos/foto1.jpeg ... fotos/foto6.jpeg ----
+  var gallery = document.getElementById('gallery');
+  var pills = [];
+  for (var i = 1; i <= 6; i++) {
+    var wrap = document.createElement('div');
+    wrap.style.position = 'relative';
+    wrap.innerHTML =
+      '<div data-picture-slot style="position:relative;overflow:hidden;width:100%;aspect-ratio:3 / 4;background:#E6DFD2;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#5F584C">Foto ' + i +
+      '<img src="fotos/foto' + i + '.jpeg" alt="Foto ' + i + '" onerror="this.style.display=\'none\'" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block">' +
+      '</div>' +
+      '<span style="position:absolute;top:10px;right:10px;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:#FFFFFF;color:#1C1A17;font-size:12px;font-weight:500">' +
+      '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + LOCK + '"></path></svg>' +
+      '<span class="pill-text">Bloqueada</span></span>';
+    gallery.appendChild(wrap);
+    pills.push({ path: wrap.querySelector('path'), text: wrap.querySelector('.pill-text') });
+  }
+
+  // ---- Elementos ----
+  var $ = function (id) { return document.getElementById(id); };
+  var inNumber = $('cc-number'), inName = $('cc-name'), inExp = $('cc-exp'), inCvv = $('cc-cvv');
+
+  function luhn(d) {
+    var sum = 0, alt = false;
+    for (var i = d.length - 1; i >= 0; i--) {
+      var n = d.charCodeAt(i) - 48;
+      if (alt) { n *= 2; if (n > 9) n -= 9; }
+      sum += n; alt = !alt;
+    }
+    return sum % 10 === 0;
+  }
+
+  function checks() {
+    var mm = parseInt(state.exp.slice(0, 2), 10);
+    return {
+      numOk: state.number.length === 16 && luhn(state.number),
+      nameOk: state.name.trim().length >= 3,
+      expOk: state.exp.length === 4 && mm >= 1 && mm <= 12,
+      cvvOk: state.cvv.length >= 3
+    };
+  }
+
+  function render() {
+    var c = checks(), t = state.tried, paid = state.paid;
+    var first = state.number.charAt(0);
+    var brand = first === '4' ? 'Visa' : (first === '5' || first === '2') ? 'Mastercard' : first === '3' ? 'Amex' : 'Cartão';
+    var numFmt = state.number.replace(/(.{4})(?=.)/g, '$1 ');
+    var expFmt = state.exp.length > 2 ? state.exp.slice(0, 2) + '/' + state.exp.slice(2) : state.exp;
+    var prevNum = (state.number + '••••••••••••••••').slice(0, 16).replace(/(.{4})(?=.)/g, '$1 ');
+
+    $('brand').textContent = brand;
+    $('previewNumber').textContent = prevNum;
+    $('previewName').textContent = state.name.trim() ? state.name.toUpperCase() : 'NOME NO CARTÃO';
+    $('previewExp').textContent = expFmt || 'MM/AA';
+
+    if (inNumber.value !== numFmt) inNumber.value = numFmt;
+    if (inName.value !== state.name) inName.value = state.name;
+    if (inExp.value !== expFmt) inExp.value = expFmt;
+    if (inCvv.value !== state.cvv) inCvv.value = state.cvv;
+
+    var eN = t && !c.numOk, eNm = t && !c.nameOk, eE = t && !c.expOk, eC = t && !c.cvvOk;
+    $('errNumber').hidden = !eN; inNumber.style.borderColor = eN ? BAD_B : OK_B;
+    $('errName').hidden = !eNm;  inName.style.borderColor = eNm ? BAD_B : OK_B;
+    $('errExp').hidden = !eE;    inExp.style.borderColor = eE ? BAD_B : OK_B;
+    $('errCvv').hidden = !eC;    inCvv.style.borderColor = eC ? BAD_B : OK_B;
+
+    $('payForm').hidden = paid;
+    var pb = $('paidBox');
+    pb.hidden = !paid;
+    pb.style.display = paid ? 'flex' : 'none';
+
+    $('galleryStatus').textContent = paid ? 'Galeria liberada' : 'Prévia bloqueada até o pagamento';
+    pills.forEach(function (p) {
+      p.path.setAttribute('d', paid ? CHECK : LOCK);
+      p.text.textContent = paid ? 'Liberada' : 'Bloqueada';
+    });
+  }
+
+  inNumber.addEventListener('input', function (e) { state.number = (e.target.value || '').replace(/\D/g, '').slice(0, 16); render(); });
+  inName.addEventListener('input', function (e) { state.name = (e.target.value || '').slice(0, 26); render(); });
+  inExp.addEventListener('input', function (e) { state.exp = (e.target.value || '').replace(/\D/g, '').slice(0, 4); render(); });
+  inCvv.addEventListener('input', function (e) { state.cvv = (e.target.value || '').replace(/\D/g, '').slice(0, 4); render(); });
+
+  $('payForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var k = checks();
+    if (k.numOk && k.nameOk && k.expOk && k.cvvOk) { state.paid = true; state.tried = false; }
+    else { state.tried = true; }
+    render();
+  });
+
+  $('resetBtn').addEventListener('click', function () {
+    state = { number: '', name: '', exp: '', cvv: '', tried: false, paid: false };
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
